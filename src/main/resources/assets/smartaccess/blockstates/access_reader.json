@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "smartaccess:block/access_reader"
+    },
+    "facing=south": {
+      "model": "smartaccess:block/access_reader",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "smartaccess:block/access_reader",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "smartaccess:block/access_reader",
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "item.smartaccess.access_card": "门禁卡",
+  "block.smartaccess.access_reader": "识别器",
+  "screen.smartaccess.access_card": "门禁卡设置",
+  "screen.smartaccess.access_reader": "识别器设置",
+  "screen.smartaccess.code": "卡密",
+  "screen.smartaccess.enter_code": "请输入卡密:",
+  "screen.smartaccess.set_code": "请设置卡密:",
+  "screen.smartaccess.save": "保存",
+  "screen.smartaccess.set": "设置",
+  "screen.smartaccess.cancel": "取消",
+  "message.smartaccess.reader_not_configured": "§c识别器尚未配置卡密！",
+  "message.smartaccess.card_not_configured": "§c门禁卡尚未配置卡密！",
+  "message.smartaccess.access_granted": "§a访问已授权！",
+  "message.smartaccess.access_denied": "§c访问被拒绝！"
+}

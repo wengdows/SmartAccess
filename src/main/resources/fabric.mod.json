@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "smartaccess",
+	"version": "${version}",
+	"name": "Smart Access System",
+	"description": "Smart Access System - 智能门禁卡系统模组。为 Minecraft 引入全新的安全门禁机制：使用可编程门禁卡与识别器方块，实现卡密验证与红石信号联动。玩家可自定义门禁卡卡密，将识别器放置并设置唯一密码后，手持门禁卡右键即可验证身份，验证通过后识别器将输出 10 级红石信号持续 2 秒，可用于控制活塞门、陷阱机关等红石装置，为你的建筑提供安全可靠的访问控制。",
+	"authors": [
+		"wengdows"
+	],
+	"contact": {
+		"homepage": "http://www.github.com/wengdows",
+		"sources": "https://github.com/wengdows/SmartAccess"
+	},
+	"license": "MIT",
+	"icon": "assets/smartaccess/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.example.smartaccess.SmartAccessMod"
+		],
+		"client": [
+			"com.example.smartaccess.client.SmartAccessClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.7",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"another-mod": "*"
+	}
+}

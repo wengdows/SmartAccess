@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "smartaccess:block/access_reader",
+    "up": "smartaccess:block/access_reader",
+    "north": "smartaccess:block/access_reader_front",
+    "south": "smartaccess:block/access_reader",
+    "west": "smartaccess:block/access_reader",
+    "east": "smartaccess:block/access_reader"
+  }
+}
