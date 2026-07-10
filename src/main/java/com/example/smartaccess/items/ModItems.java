@@ -7,13 +7,17 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.util.Identifier;
 
 public class ModItems {
 	public static Item ACCESS_CARD;
 
 	public static void registerModItems() {
-		ACCESS_CARD = Registry.register(Registries.ITEM, SmartAccessMod.id("access_card"),
-			new AccessCardItem(new Item.Settings()));
+		Identifier id = SmartAccessMod.id("access_card");
+		RegistryKey<Item> key = RegistryKey.of(Registries.ITEM.getKey(), id);
+		ACCESS_CARD = Registry.register(Registries.ITEM, key,
+			new AccessCardItem(new Item.Settings().registryKey(key)));
 
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.REDSTONE).register(ModItems::addItemsToRedstoneItemGroup);
 	}
