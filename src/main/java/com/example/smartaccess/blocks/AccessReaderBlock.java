@@ -88,7 +88,7 @@ public class AccessReaderBlock extends BlockWithEntity {
 			return ActionResult.SUCCESS;
 		}
 
-		if (player.isSneaking() && !readerEntity.hasCode()) {
+		if (player.isSneaking()) {
 			if (!world.isClient()) {
 				player.openHandledScreen(createScreenHandlerFactory(pos));
 			}
@@ -107,7 +107,7 @@ public class AccessReaderBlock extends BlockWithEntity {
 
 		AccessReaderBlockEntity readerEntity = (AccessReaderBlockEntity) blockEntity;
 
-		if (player.isSneaking() && !readerEntity.hasCode()) {
+		if (player.isSneaking()) {
 			if (!world.isClient()) {
 				player.openHandledScreen(createScreenHandlerFactory(pos));
 			}
@@ -140,13 +140,7 @@ public class AccessReaderBlock extends BlockWithEntity {
 	public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
 		if (!world.isClient() && placer instanceof PlayerEntity) {
 			PlayerEntity player = (PlayerEntity) placer;
-			BlockEntity blockEntity = world.getBlockEntity(pos);
-			if (blockEntity instanceof AccessReaderBlockEntity) {
-				AccessReaderBlockEntity readerEntity = (AccessReaderBlockEntity) blockEntity;
-				if (!readerEntity.hasCode()) {
-					player.openHandledScreen(createScreenHandlerFactory(pos));
-				}
-			}
+			player.openHandledScreen(createScreenHandlerFactory(pos));
 		}
 	}
 

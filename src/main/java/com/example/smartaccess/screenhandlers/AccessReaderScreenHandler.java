@@ -18,6 +18,12 @@ public class AccessReaderScreenHandler extends ScreenHandler {
 		super(ModScreenHandlers.ACCESS_READER_SCREEN_HANDLER, syncId);
 		this.pos = pos;
 
+		// 从 BlockEntity 读取初始值
+		BlockEntity blockEntity = inventory.player.getEntityWorld().getBlockEntity(pos);
+		if (blockEntity instanceof AccessReaderBlockEntity reader) {
+			this.signalDuration = reader.getSignalDuration();
+		}
+
 		for (int i = 0; i < 3; ++i) {
 			for (int j = 0; j < 9; ++j) {
 				this.addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
@@ -35,6 +41,10 @@ public class AccessReaderScreenHandler extends ScreenHandler {
 
 	public void setCode(String code) {
 		this.code = code;
+	}
+
+	public BlockPos getPos() {
+		return pos;
 	}
 
 	public int getSignalDuration() {

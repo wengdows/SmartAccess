@@ -26,10 +26,8 @@ public class AccessReaderBlockEntity extends BlockEntity {
 	}
 
 	public void setAccessCode(String code) {
-		if (!hasCode()) {
-			this.accessCode = code;
-			this.markDirty();
-		}
+		this.accessCode = code;
+		this.markDirty();
 	}
 
 	public int getSignalDuration() {
