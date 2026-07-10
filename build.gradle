@@ -1,12 +1,12 @@
 buildscript {
 	repositories {
-		maven { url 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/' }
-		maven { url 'https://bmclapi2.bangbang93.com/maven' }
+		mavenLocal()
 		maven { url 'https://maven.fabricmc.net/' }
+		maven { url 'https://maven.aliyun.com/repository/public' }
 		mavenCentral()
 	}
 	dependencies {
-		classpath 'net.fabricmc:fabric-loom:1.15.5'
+		classpath 'net.fabricmc:fabric-loom:1.14.1'
 	}
 }
 
@@ -21,9 +21,9 @@ base {
 }
 
 repositories {
-	maven { url 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/' }
-	maven { url 'https://bmclapi2.bangbang93.com/maven' }
+	mavenLocal()
 	maven { url 'https://maven.fabricmc.net/' }
+	maven { url 'https://maven.aliyun.com/repository/public' }
 	mavenCentral()
 }
 
