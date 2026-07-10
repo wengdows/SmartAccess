@@ -6,6 +6,7 @@
   "screen.smartaccess.code": "卡密",
   "screen.smartaccess.enter_code": "请输入卡密:",
   "screen.smartaccess.set_code": "请设置卡密:",
+  "screen.smartaccess.signal_duration": "红石信号持续时间:",
   "screen.smartaccess.save": "保存",
   "screen.smartaccess.set": "设置",
   "screen.smartaccess.cancel": "取消",

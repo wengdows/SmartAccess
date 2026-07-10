@@ -11,7 +11,7 @@ public class AccessReaderBlockEntity extends BlockEntity {
 	private String accessCode = "";
 	private boolean isActive = false;
 	private long activationTime = 0;
-	private static final long ACTIVE_DURATION = 2000;
+	private int signalDuration = 2; // 默认2秒，范围2-6
 
 	public AccessReaderBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.ACCESS_READER_BLOCK_ENTITY, pos, state);
@@ -28,6 +28,17 @@ public class AccessReaderBlockEntity extends BlockEntity {
 	public void setAccessCode(String code) {
 		if (!hasCode()) {
 			this.accessCode = code;
+			this.markDirty();
+		}
+	}
+
+	public int getSignalDuration() {
+		return signalDuration;
+	}
+
+	public void setSignalDuration(int duration) {
+		if (duration >= 2 && duration <= 6) {
+			this.signalDuration = duration;
 			this.markDirty();
 		}
 	}
@@ -49,7 +60,8 @@ public class AccessReaderBlockEntity extends BlockEntity {
 	public static void tick(World world, BlockPos pos, BlockState state, AccessReaderBlockEntity entity) {
 		if (entity.isActive) {
 			long currentTime = System.currentTimeMillis();
-			if (currentTime - entity.activationTime >= ACTIVE_DURATION) {
+			long durationMs = entity.signalDuration * 1000L; // 动态持续时间
+			if (currentTime - entity.activationTime >= durationMs) {
 				entity.isActive = false;
 				entity.markDirty();
 				world.updateComparators(pos, state.getBlock());
@@ -62,6 +74,7 @@ public class AccessReaderBlockEntity extends BlockEntity {
 		this.accessCode = view.getString("AccessCode", "");
 		this.isActive = view.getBoolean("IsActive", false);
 		this.activationTime = view.getLong("ActivationTime", 0L);
+		this.signalDuration = view.getInt("SignalDuration", 2);
 	}
 
 	@Override
@@ -69,5 +82,6 @@ public class AccessReaderBlockEntity extends BlockEntity {
 		view.putString("AccessCode", accessCode);
 		view.putBoolean("IsActive", isActive);
 		view.putLong("ActivationTime", activationTime);
+		view.putInt("SignalDuration", signalDuration);
 	}
 }

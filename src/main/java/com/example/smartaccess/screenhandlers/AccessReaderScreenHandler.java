@@ -12,6 +12,7 @@ import net.minecraft.util.math.BlockPos;
 public class AccessReaderScreenHandler extends ScreenHandler {
 	private final BlockPos pos;
 	private String code = "";
+	private int signalDuration = 2;
 
 	public AccessReaderScreenHandler(int syncId, PlayerInventory inventory, BlockPos pos) {
 		super(ModScreenHandlers.ACCESS_READER_SCREEN_HANDLER, syncId);
@@ -36,11 +37,22 @@ public class AccessReaderScreenHandler extends ScreenHandler {
 		this.code = code;
 	}
 
+	public int getSignalDuration() {
+		return signalDuration;
+	}
+
+	public void setSignalDuration(int duration) {
+		if (duration >= 2 && duration <= 6) {
+			this.signalDuration = duration;
+		}
+	}
+
 	public void saveCode(PlayerEntity player) {
 		BlockEntity blockEntity = player.getEntityWorld().getBlockEntity(pos);
 		if (blockEntity instanceof AccessReaderBlockEntity) {
 			AccessReaderBlockEntity readerEntity = (AccessReaderBlockEntity) blockEntity;
 			readerEntity.setAccessCode(code);
+			readerEntity.setSignalDuration(signalDuration);
 		}
 	}
 

@@ -6,6 +6,7 @@
   "screen.smartaccess.code": "Access Code",
   "screen.smartaccess.enter_code": "Enter access code:",
   "screen.smartaccess.set_code": "Set access code:",
+  "screen.smartaccess.signal_duration": "Redstone Signal Duration:",
   "screen.smartaccess.save": "Save",
   "screen.smartaccess.set": "Set",
   "screen.smartaccess.cancel": "Cancel",
