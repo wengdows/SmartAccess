@@ -1,5 +1,7 @@
 buildscript {
 	repositories {
+		maven { url 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/' }
+		maven { url 'https://bmclapi2.bangbang93.com/maven' }
 		maven { url 'https://maven.fabricmc.net/' }
 		mavenCentral()
 	}
@@ -19,6 +21,7 @@ base {
 }
 
 repositories {
+	maven { url 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/' }
 	maven { url 'https://bmclapi2.bangbang93.com/maven' }
 	maven { url 'https://maven.fabricmc.net/' }
 	mavenCentral()
