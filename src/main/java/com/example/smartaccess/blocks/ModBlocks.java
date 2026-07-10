@@ -11,16 +11,18 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 
 public class ModBlocks {
-	public static final Block ACCESS_READER = new AccessReaderBlock(Block.Settings.create().strength(30.0f, 30.0f).requiresTool().nonOpaque());
-	
+	public static Block ACCESS_READER;
+
 	public static void registerModBlocks() {
-		Registry.register(Registries.BLOCK, SmartAccessMod.id("access_reader"), ACCESS_READER);
-		Registry.register(Registries.ITEM, SmartAccessMod.id("access_reader"), 
+		ACCESS_READER = Registry.register(Registries.BLOCK, SmartAccessMod.id("access_reader"),
+			new AccessReaderBlock(Block.Settings.create().strength(30.0f, 30.0f).requiresTool().nonOpaque()));
+
+		Registry.register(Registries.ITEM, SmartAccessMod.id("access_reader"),
 			new BlockItem(ACCESS_READER, new Item.Settings()));
-		
+
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.REDSTONE).register(ModBlocks::addBlocksToRedstoneItemGroup);
 	}
-	
+
 	private static void addBlocksToRedstoneItemGroup(FabricItemGroupEntries entries) {
 		entries.add(ACCESS_READER);
 	}

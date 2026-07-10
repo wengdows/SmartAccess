@@ -9,14 +9,15 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 
 public class ModItems {
-	public static final Item ACCESS_CARD = new AccessCardItem(new Item.Settings());
-	
+	public static Item ACCESS_CARD;
+
 	public static void registerModItems() {
-		Registry.register(Registries.ITEM, SmartAccessMod.id("access_card"), ACCESS_CARD);
-		
+		ACCESS_CARD = Registry.register(Registries.ITEM, SmartAccessMod.id("access_card"),
+			new AccessCardItem(new Item.Settings()));
+
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.REDSTONE).register(ModItems::addItemsToRedstoneItemGroup);
 	}
-	
+
 	private static void addItemsToRedstoneItemGroup(FabricItemGroupEntries entries) {
 		entries.add(ACCESS_CARD);
 	}

@@ -19,15 +19,6 @@ base {
 }
 
 repositories {
-	exclusiveContent {
-		forRepository {
-			maven { url 'file:///tmp/local-maven-repo' }
-		}
-		filter {
-			includeGroup 'org.lwjgl'
-			includeModule 'com.mojang', 'jtracy'
-		}
-	}
 	maven { url 'https://bmclapi2.bangbang93.com/maven' }
 	maven { url 'https://maven.fabricmc.net/' }
 	mavenCentral()
