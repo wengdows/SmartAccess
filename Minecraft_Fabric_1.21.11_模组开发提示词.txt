@@ -1,0 +1,319 @@
+Minecraft Fabric 1.21.11 模组开发提示词
+==========================================
+
+一、环境要求
+------------------------------------------
+- Java 版本: 必须使用 Java 21（不要使用 Java 25 或其他版本）
+- Gradle 版本: 使用 Gradle 9.2.0 或更高版本（fabric-loom 1.15.x 需要）
+- Fabric Loom 版本: 1.15.5
+- Minecraft 版本: 1.21.11
+
+
+二、构建环境检查清单
+------------------------------------------
+1. 验证 gradle-wrapper.jar 完整性：如果文件大小只有几百字节（如 329 字节），说明是损坏的 XML 文件，需要重新生成正确的 JAR
+2. 验证 Java 版本：使用 `java -version` 确认是 Java 21，设置 `JAVA_HOME` 指向正确的 JDK
+3. 验证 Gradle 版本：确保 Gradle >= 9.2.0，与 fabric-loom 1.15.x 兼容
+4. 网络问题：如果 `libraries.minecraft.net` 无法访问：
+   - 使用 BMCLAPI 镜像：`https://bmclapi2.bangbang93.com/maven`
+   - 在 `build.gradle` 的 `repositories` 中添加镜像
+   - 对于原生库（natives-linux），可以使用 `exclusiveContent` 配置从本地 Maven 仓库解析，避免超时
+
+
+三、Minecraft 1.21.11 API 重大变更（必须遵守）
+------------------------------------------
+
+1. DataComponentType → ComponentType
+------------------------------------------
+旧版本（错误）：
+import net.minecraft.component.DataComponentType;
+public static final DataComponentType<String> ACCESS_CARD_CODE = ...;
+
+1.21.11（正确）：
+import net.minecraft.component.ComponentType;
+import net.minecraft.network.codec.PacketCodecs;
+
+public static final ComponentType<String> ACCESS_CARD_CODE = Registry.register(
+    Registries.DATA_COMPONENT_TYPE,
+    SmartAccessMod.id("access_card_code"),
+    ComponentType.<String>builder().packetCodec(PacketCodecs.STRING).build()
+);
+
+
+2. BlockEntity 读写 NBT
+------------------------------------------
+旧版本（错误）：
+@Override
+public void readNbt(NbtCompound nbt) {
+    this.accessCode = nbt.getString("AccessCode");
+}
+@Override
+protected void writeNbt(NbtCompound nbt) {
+    nbt.putString("AccessCode", accessCode);
+}
+
+1.21.11（正确）：
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
+
+@Override
+protected void readData(ReadView view) {
+    this.accessCode = view.getString("AccessCode", "");  // 必须有默认值
+    this.isActive = view.getBoolean("IsActive", false);
+    this.activationTime = view.getLong("ActivationTime", 0L);
+}
+@Override
+protected void writeData(WriteView view) {
+    view.putString("AccessCode", accessCode);
+    view.putBoolean("IsActive", isActive);
+    view.putLong("ActivationTime", activationTime);
+}
+
+
+3. Block.onUse 方法拆分
+------------------------------------------
+旧版本（错误）- 6 参数：
+@Override
+protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) { ... }
+
+1.21.11（正确）- 拆分为两个方法：
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraft.block.BlockState;
+
+// 有物品在手时调用（7 参数）
+@Override
+protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    // 处理使用物品交互的逻辑
+    return ActionResult.SUCCESS;
+}
+
+// 无物品在手时调用（5 参数，无 Hand）
+@Override
+protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+    // 处理空手交互的逻辑
+    return ActionResult.SUCCESS;
+}
+
+
+4. onStateReplaced 参数变化
+------------------------------------------
+旧版本（错误）：
+@Override
+public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) { ... }
+
+1.21.11（正确）- 4 参数，使用 ServerWorld：
+import net.minecraft.server.world.ServerWorld;
+
+@Override
+protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean willBeReplaced) {
+    super.onStateReplaced(state, world, pos, willBeReplaced);
+    // 你的逻辑
+}
+
+
+5. getWeakRedstonePower 参数变化
+------------------------------------------
+旧版本（错误）- 第二参数是 World：
+@Override
+public int getWeakRedstonePower(BlockState state, World world, BlockPos pos, Direction direction) { ... }
+
+1.21.11（正确）- 第二参数是 BlockView：
+import net.minecraft.world.BlockView;
+
+@Override
+protected int getWeakRedstonePower(BlockState state, BlockView world, BlockPos pos, Direction direction) {
+    // 你的逻辑
+    return 0;
+}
+
+
+6. PlayerEntity.getWorld() 变更
+------------------------------------------
+旧版本（错误）：
+player.getWorld()
+
+1.21.11（正确）：
+player.getEntityWorld()
+
+注意：BlockEntity.getWorld() 仍然存在，不需要改
+
+
+7. PacketByteBuf 读写物品
+------------------------------------------
+旧版本（错误）：
+ItemStack stack = buf.readItemStack();
+buf.writeItemStack(stack);
+
+1.21.11（正确）：
+ItemStack stack = ItemStack.PACKET_CODEC.decode(buf);
+ItemStack.PACKET_CODEC.encode(buf, stack);
+
+
+8. ExtendedScreenHandlerFactory 变更
+------------------------------------------
+旧版本（错误）：
+new ExtendedScreenHandlerFactory() {
+    @Override
+    public Text getScreenTitle() { ... }
+    @Override
+    public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) { ... }
+    @Override
+    public void writeScreenOpeningData(PlayerEntity player, PacketByteBuf buf) { ... }
+}
+
+1.21.11（正确）- 使用泛型，返回数据对象 D：
+import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
+import net.minecraft.server.network.ServerPlayerEntity;
+
+// 方式1: 使用 ExtendedScreenHandlerFactory<D>
+user.openHandledScreen(new ExtendedScreenHandlerFactory<ItemStack>() {
+    @Override
+    public ItemStack getScreenOpeningData(ServerPlayerEntity player) {
+        return stack;  // 返回传递的数据对象
+    }
+    @Override
+    public Text getDisplayName() { ... }
+    @Override
+    public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) { ... }
+});
+
+
+9. ExtendedScreenHandlerType 双类型参数
+------------------------------------------
+旧版本（错误）：
+public static final ScreenHandlerType<MyScreenHandler> MY_SCREEN_HANDLER;
+
+1.21.11（正确）- 两个类型参数 T 和 D：
+import net.minecraft.screen.ExtendedScreenHandlerType;
+import net.minecraft.network.codec.PacketCodec;
+
+// D 是屏幕打开时传递的数据类型
+public static ExtendedScreenHandlerType<AccessCardScreenHandler, ItemStack> ACCESS_CARD_SCREEN_HANDLER;
+public static ExtendedScreenHandlerType<AccessReaderScreenHandler, BlockPos> ACCESS_READER_SCREEN_HANDLER;
+
+// 注册时使用 PacketCodec
+ACCESS_CARD_SCREEN_HANDLER = Registry.register(
+    Registries.SCREEN_HANDLER_TYPE,
+    id("access_card"),
+    new ExtendedScreenHandlerType<>(AccessCardScreenHandler::new, ItemStack.PACKET_CODEC)
+);
+
+// BlockPos 的 codec 需要显式 lambda（避免方法引用歧义）
+ACCESS_READER_SCREEN_HANDLER = Registry.register(
+    Registries.SCREEN_HANDLER_TYPE,
+    id("access_reader"),
+    new ExtendedScreenHandlerType<>(
+        AccessReaderScreenHandler::new,
+        PacketCodec.of((pos, buf) -> buf.writeBlockPos(pos), buf -> buf.readBlockPos())
+    )
+);
+
+
+10. ScreenHandler 构造函数变更
+------------------------------------------
+旧版本（错误）- 有 PacketByteBuf 构造函数：
+public MyScreenHandler(int syncId, PlayerInventory inventory, PacketByteBuf buf) { ... }
+
+1.21.11（正确）- 只有数据对象构造函数：
+public AccessCardScreenHandler(int syncId, PlayerInventory inventory, ItemStack stack) {
+    super(ModScreenHandlers.ACCESS_CARD_SCREEN_HANDLER, syncId);
+    // 使用 stack 初始化
+}
+
+public AccessReaderScreenHandler(int syncId, PlayerInventory inventory, BlockPos pos) {
+    super(ModScreenHandlers.ACCESS_READER_SCREEN_HANDLER, syncId);
+    this.pos = pos;
+    this.world = player.getEntityWorld();  // 注意：用 getEntityWorld()
+}
+
+
+11. Screen 类继承变更
+------------------------------------------
+旧版本（错误）- 直接继承 Screen：
+public class AccessCardScreen extends Screen { ... }
+
+1.21.11（正确）- 继承 HandledScreen<H>：
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
+
+public class AccessCardScreen extends HandledScreen<AccessCardScreenHandler> {
+    public AccessCardScreen(AccessCardScreenHandler handler, PlayerInventory inventory, Text title) {
+        super(handler, inventory, title);
+    }
+
+    // 必须实现 drawBackground
+    @Override
+    protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
+        // 可以留空
+    }
+
+    @Override
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        this.renderBackground(context, mouseX, mouseY, delta);
+        super.render(context, mouseX, mouseY, delta);
+        // 你的渲染逻辑
+    }
+}
+
+
+四、构建失败排查步骤
+------------------------------------------
+1. 先确认 Java 21 和 Gradle 9.2+ 环境
+2. 先运行 `compileJava` 检查编译错误
+3. 如果 `remapJar` 因 `libraries.minecraft.net` 超时而失败：
+   - 检查网络连接
+   - 使用 BMCLAPI 或其他镜像
+   - 手动下载原生库到本地 Maven 仓库，用 `exclusiveContent` 配置
+4. 如果报类找不到或方法签名错误，对照上面的 API 变更清单检查
+
+
+五、fabric.mod.json 注意事项
+------------------------------------------
+- `schemaVersion`: 1
+- 确保 `entrypoints` 中 `main` 和 `client` 类路径正确
+- `depends` 中指定 `minecraft: "~1.21.11"` 和 `java: ">=21"`
+
+
+六、build.gradle 配置参考（解决网络问题）
+------------------------------------------
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven { url 'file:///tmp/local-maven-repo' }
+        }
+        filter {
+            includeGroup 'org.lwjgl'
+            includeModule 'com.mojang', 'jtracy'
+        }
+    }
+    maven { url 'https://bmclapi2.bangbang93.com/maven' }
+    maven { url 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+
+七、手动下载原生库方法
+------------------------------------------
+当 libraries.minecraft.net 无法访问时，可从以下镜像下载原生库：
+- BMCLAPI: https://bmclapi2.bangbang93.com/maven
+- Maven Central: https://repo1.maven.org/maven2
+
+需要下载的原生库列表（natives-linux 分类器）：
+- org.lwjgl:lwjgl:3.3.3:natives-linux
+- org.lwjgl:lwjgl-glfw:3.3.3:natives-linux
+- org.lwjgl:lwjgl-jemalloc:3.3.3:natives-linux
+- org.lwjgl:lwjgl-opengl:3.3.3:natives-linux
+- org.lwjgl:lwjgl-freetype:3.3.3:natives-linux
+- org.lwjgl:lwjgl-openal:3.3.3:natives-linux
+- org.lwjgl:lwjgl-stb:3.3.3:natives-linux
+- org.lwjgl:lwjgl-tinyfd:3.3.3:natives-linux
+- com.mojang:jtracy:1.0.37:natives-linux
+
+下载后放入本地 Maven 仓库结构：
+/tmp/local-maven-repo/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar
+/tmp/local-maven-repo/com/mojang/jtracy/1.0.37/jtracy-1.0.37-natives-linux.jar
+
+并创建对应的 .pom 文件和 .sha1 校验文件。
